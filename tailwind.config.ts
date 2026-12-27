@@ -1,0 +1,2 @@
+import type { Config } from 'tailwindcss'
+export default { content: ['./index.html', './src/**/*.{ts,tsx}'], theme: { extend: { colors: { ink: '#28231d', cream: '#f7f3eb', gold: '#ae873f', blush: '#e9ded0', moss: '#55604e' }, fontFamily: { display: ['Cormorant Garamond', 'Georgia', 'serif'], sans: ['DM Sans', 'ui-sans-serif', 'system-ui'] }, boxShadow: { paper: '0 12px 40px rgba(62, 47, 28, .08)' } } }, plugins: [] } satisfies Config

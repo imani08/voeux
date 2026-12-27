@@ -1,0 +1,1 @@
+export function Loading() { return <div className="w-full text-center text-sm text-ink/60"><span className="mx-auto mb-3 block size-6 animate-spin rounded-full border-2 border-gold border-t-transparent" />Préparation du tirage…</div> }

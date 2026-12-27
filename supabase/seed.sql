@@ -1,0 +1,3 @@
+-- Participant administration is intentionally available only through the
+-- admin-gateway Edge Function. Add development participants from /admin after
+-- configuring ADMIN_PASSWORD; do not insert access-code hashes manually.

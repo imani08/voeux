@@ -1,0 +1,2 @@
+[functions.admin-gateway]
+verify_jwt = false
