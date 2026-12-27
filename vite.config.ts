@@ -1,8 +1,12 @@
-import { defineConfig } from 'vitest/config'
+﻿import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: process.env.VITE_BASE_PATH ?? '/',
+  base: '/',
   plugins: [react()],
-  test: { environment: 'jsdom', globals: true, include: ['tests/**/*.test.ts'] },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    include: ['tests/**/*.test.ts'],
+  },
 })
