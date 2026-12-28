@@ -8,3 +8,5 @@ coverage
 # Local backups and Supabase CLI cache
 backup-confidentialite/
 supabase/.temp/
+.vercel
+.env*

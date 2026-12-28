@@ -1,5 +1,5 @@
-﻿import { FormEvent, useState } from 'react'
-import { CheckCircle2, Copy, KeyRound, LogOut, Pencil, Play, Plus, RefreshCw, RotateCcw, Search, Trash2, Users } from 'lucide-react'
+import { FormEvent, useState } from 'react'
+import { CheckCircle2, KeyRound, LogOut, Pencil, Play, Plus, RotateCcw, Search, Trash2, Users } from 'lucide-react'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { Layout } from '../components/Layout'
 import { cleanParticipantName } from '../lib/admin-validation'
@@ -7,7 +7,6 @@ import { adminService, type AdminSession } from '../services/admin-service'
 import type { AdminDashboard, AdminParticipant } from '../types'
 
 type Props = { onHome: () => void }
-type IssuedCode = { name: string; code: string }
 
 const stateLabel: Record<AdminDashboard['state'], string> = {
   ready: 'En préparation',
@@ -24,11 +23,9 @@ export function AdminPage({ onHome }: Props) {
   const [people, setPeople] = useState<AdminParticipant[]>([])
   const [query, setQuery] = useState('')
   const [name, setName] = useState('')
-  const [issuedCode, setIssuedCode] = useState<IssuedCode | null>(null)
   const [prepared, setPrepared] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
 
   function requireSession() {
     if (!session) throw new Error('Session administrateur expirée.')
@@ -83,46 +80,14 @@ export function AdminPage({ onHome }: Props) {
 
     setBusy(true)
     setError(null)
-    setIssuedCode(null)
     try {
-      const result = await adminService.addParticipant(requireSession(), nextName)
+      await adminService.addParticipant(requireSession(), nextName)
       setName('')
-      setIssuedCode({ name: nextName, code: result.enrollmentCode })
       await refresh()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Ajout impossible.')
     } finally {
       setBusy(false)
-    }
-  }
-
-  async function issueCode(person: AdminParticipant) {
-    const message = person.is_activated
-      ? `Réémettre un code pour ${person.display_name} ? Son code privé actuel sera invalidé immédiatement.`
-      : `Générer un code d’autorisation pour ${person.display_name} ?`
-    if (!confirm(message)) return
-
-    setBusy(true)
-    setError(null)
-    setIssuedCode(null)
-    try {
-      const result = await adminService.issueEnrollmentCode(requireSession(), person.id)
-      setIssuedCode({ name: person.display_name, code: result.enrollmentCode })
-      await refresh()
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Génération impossible.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function copyCode() {
-    if (!issuedCode) return
-    try {
-      await navigator.clipboard.writeText(issuedCode.code)
-      setCopied(true)
-    } catch {
-      setError('Copie impossible. Sélectionne le code et copie-le manuellement.')
     }
   }
 
@@ -161,6 +126,19 @@ export function AdminPage({ onHome }: Props) {
     }
   }
 
+  async function resetParticipantCode(person: AdminParticipant) {
+    if (!confirm(`Réinitialiser le code privé de ${person.display_name} ? Ses attributions resteront inchangées.`)) return
+    setBusy(true)
+    setError(null)
+    try {
+      await adminService.resetParticipantCode(requireSession(), person.id)
+      await refresh()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Réinitialisation du code impossible.')
+    } finally {
+      setBusy(false)
+    }
+  }
   async function prepare() {
     setBusy(true)
     setError(null)
@@ -211,7 +189,6 @@ export function AdminPage({ onHome }: Props) {
     setDashboard(null)
     setPeople([])
     setPrepared(false)
-    setIssuedCode(null)
     if (activeSession) {
       try {
         await adminService.logout(activeSession)
@@ -273,21 +250,10 @@ export function AdminPage({ onHome }: Props) {
                 <h2 className="font-display text-2xl font-semibold">Ajouter un participant</h2>
               </div>
               <input className="w-full rounded-xl border border-ink/15 bg-cream p-3" value={name} onChange={(event) => setName(event.target.value)} placeholder="Prénom" maxLength={80} required />
-              <p className="text-xs leading-5 text-ink/55">Un code d’autorisation unique sera généré. Le participant créera lui-même son code privé.</p>
-              <button className="btn-primary" disabled={busy} type="submit"><Plus size={17} /> Ajouter et générer le code</button>
+              <p className="text-xs leading-5 text-ink/55">Le participant créera son code privé lors de sa première visite.</p>
+              <button className="btn-primary" disabled={busy} type="submit"><Plus size={17} /> Ajouter</button>
             </form>
 
-            {issuedCode && (
-              <section className="card mt-4 border border-gold/40">
-                <p className="text-xs font-bold uppercase tracking-wider text-gold">Code d’autorisation — {issuedCode.name}</p>
-                <p className="mt-2 text-xs leading-5 text-ink/60">Transmets ce code directement à la personne concernée. Il ne sera plus affiché après fermeture ou déconnexion de cette page.</p>
-                <div className="mt-3 flex items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-lg bg-cream p-3 text-sm">{issuedCode.code}</code>
-                  <button className="btn-secondary shrink-0" type="button" onClick={() => void copyCode()}><Copy size={17} /> {copied ? 'Copié' : 'Copier'}</button>
-                </div>
-                <button className="mt-3 text-sm underline text-ink/60" type="button" onClick={() => { setIssuedCode(null); setCopied(false) }}>Masquer le code</button>
-              </section>
-            )}
 
             <section className="card mt-5">
               <h2 className="font-display text-2xl font-semibold">Contrôle du tirage</h2>
@@ -324,10 +290,11 @@ export function AdminPage({ onHome }: Props) {
                     {person.is_activated ? 'Accès activé' : 'En attente d’activation'}
                   </span>
                 </span>
-                <span className="text-xs text-ink/50">{person.has_drawn ? 'découvert' : 'en attente'}</span>
+                <span className="text-xs text-ink/50">{person.has_drawn ? 'découvert' : 'en attente'}</span>                {person.is_activated && (
+                  <button aria-label={`Réinitialiser le code privé de ${person.display_name}`} title="Réinitialiser le code privé" className="text-amber-700" disabled={busy} onClick={() => void resetParticipantCode(person)} type="button"><KeyRound size={17} /></button>
+                )}
                 {!locked && (
                   <>
-                    <button aria-label={`Générer un code pour ${person.display_name}`} title="Générer ou réémettre un code" className="text-ink/55" disabled={busy} onClick={() => void issueCode(person)} type="button"><RefreshCw size={16} /></button>
                     <button aria-label={`Modifier ${person.display_name}`} className="text-ink/55" disabled={busy} onClick={() => void rename(person)} type="button"><Pencil size={16} /></button>
                     <button aria-label={`Supprimer ${person.display_name}`} className="text-red-700" disabled={busy} onClick={() => void remove(person)} type="button"><Trash2 size={17} /></button>
                   </>

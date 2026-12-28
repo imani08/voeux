@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ErrorNotice } from './components/ErrorNotice'
 import { Loading } from './components/Loading'
 import { useDrawData } from './hooks/useDrawData'
@@ -59,13 +59,12 @@ export function App() {
     navigate('code')
   }, [navigate])
 
-  const activate = useCallback(async (enrollmentCode: string, newAccessCode: string) => {
+  const activate = useCallback(async (newAccessCode: string) => {
     if (!chosen) {
       navigate('choose')
       return
     }
-
-    await drawService.setupCode(chosen.id, enrollmentCode, newAccessCode)
+    await drawService.setupCode(chosen.id, newAccessCode)
     await reload()
     setChosen((current) => current ? { ...current, is_activated: true } : current)
   }, [chosen, reload, navigate])

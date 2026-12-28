@@ -1,4 +1,4 @@
-﻿import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 
 type RequestBody = {
   action?: string
@@ -192,28 +192,17 @@ Deno.serve(async (request) => {
         const name = typeof body.name === 'string' ? body.name : ''
         if (!name.trim()) throw new Error('Le prénom est obligatoire.')
 
-        const enrollmentCode = token()
         const id = await rpc<string>(client, 'edge_admin_add_participant', {
           p_name: name,
-          p_enrollment_code_hash: await sha256(enrollmentCode),
+          p_enrollment_code_hash: null,
         })
 
-        return { id, enrollmentCode }
+        return { id }
       },
 
-      issueEnrollmentCode: async () => {
-        const id = typeof body.id === 'string' ? body.id : ''
-        if (!id) throw new Error('Participant invalide.')
-
-        const enrollmentCode = token()
-        await rpc(client, 'edge_admin_issue_enrollment_code', {
-          p_id: id,
-          p_enrollment_code_hash: await sha256(enrollmentCode),
-        })
-
-        return { enrollmentCode }
-      },
-
+      resetParticipantCode: () => rpc(client, 'edge_admin_reset_participant_code', {
+        p_id: body.id,
+      }),
       updateParticipant: () => rpc(client, 'edge_admin_update_participant', {
         p_id: body.id,
         p_name: body.name,

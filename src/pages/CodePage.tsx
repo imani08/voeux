@@ -7,7 +7,7 @@ import type { PublicParticipant } from '../types'
 type Props = {
   participant: PublicParticipant
   onBack: () => void
-  onActivate: (enrollmentCode: string, newAccessCode: string) => Promise<void>
+  onActivate: (newAccessCode: string) => Promise<void>
   onSubmit: (code: string) => Promise<void>
 }
 
@@ -15,9 +15,7 @@ export function CodePage({ participant, onBack, onActivate, onSubmit }: Props) {
   const [mode, setMode] = useState<'activate' | 'login'>(
     participant.is_activated ? 'login' : 'activate'
   )
-  const [enrollmentCode, setEnrollmentCode] = useState('')
   const [code, setCode] = useState('')
-  const [confirmation, setConfirmation] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -28,22 +26,16 @@ export function CodePage({ participant, onBack, onActivate, onSubmit }: Props) {
       setError('Ton code privé doit contenir entre 4 et 12 chiffres.')
       return
     }
-    if (code !== confirmation) {
-      setError('Les deux codes privés ne correspondent pas.')
-      return
-    }
 
     setPending(true)
     setError(null)
     try {
-      await onActivate(enrollmentCode.trim(), code)
+      await onActivate(code)
       setSuccess(true)
       setMode('login')
-      setEnrollmentCode('')
       setCode('')
-      setConfirmation('')
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Activation impossible. Vérifie ton autorisation.')
+      setError(reason instanceof Error ? reason.message : 'Création du code impossible.')
     } finally {
       setPending(false)
     }
@@ -84,28 +76,16 @@ export function CodePage({ participant, onBack, onActivate, onSubmit }: Props) {
           {success && (
             <p className="mt-4 rounded-xl bg-blush/70 p-3 text-sm text-ink">
               <ShieldCheck className="mr-2 inline text-moss" size={18} />
-              Accès activé. Tu peux maintenant utiliser ton code privé.
+              Ton code privé est créé. Utilise-le désormais pour te connecter.
             </p>
           )}
 
           {mode === 'activate' ? (
             <>
               <p className="mt-3 text-sm leading-6 text-ink/60">
-                Utilise le code d’autorisation reçu de l’administrateur pour créer ton propre code privé.
+                Première visite ? Crée ton code privé personnel de 4 à 12 chiffres. Garde-le secret.
               </p>
               <form className="mt-7 space-y-4" onSubmit={activate}>
-                <label className="block text-sm font-medium" htmlFor="enrollment-code">Code d’autorisation</label>
-                <input
-                  id="enrollment-code"
-                  value={enrollmentCode}
-                  onChange={(event) => setEnrollmentCode(event.target.value)}
-                  autoComplete="off"
-                  className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3"
-                  placeholder="Code reçu de l’administrateur"
-                  disabled={pending}
-                  required
-                />
-
                 <label className="block text-sm font-medium" htmlFor="new-access-code">Créer ton code privé</label>
                 <input
                   id="new-access-code"
@@ -118,31 +98,10 @@ export function CodePage({ participant, onBack, onActivate, onSubmit }: Props) {
                   disabled={pending}
                   required
                 />
-
-                <label className="block text-sm font-medium" htmlFor="confirm-access-code">Confirmer ton code privé</label>
-                <input
-                  id="confirm-access-code"
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.target.value.replace(/\D/g, '').slice(0, 12))}
-                  inputMode="numeric"
-                  autoComplete="new-password"
-                  className="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 tracking-widest"
-                  placeholder="Répète ton code"
-                  disabled={pending}
-                  required
-                />
-
                 <button className="btn-primary" disabled={pending} type="submit">
-                  {pending ? 'Activation…' : 'Activer mon accès'}
+                  {pending ? 'Création…' : 'Créer mon code privé'}
                 </button>
               </form>
-              <button
-                type="button"
-                className="mt-5 text-sm underline text-ink/60"
-                onClick={() => { setMode('login'); setError(null); setCode(''); setConfirmation('') }}
-              >
-                J’ai déjà créé mon code privé
-              </button>
             </>
           ) : (
             <>
@@ -166,15 +125,6 @@ export function CodePage({ participant, onBack, onActivate, onSubmit }: Props) {
                   {pending ? 'Vérification…' : 'Révéler mon tirage'}
                 </button>
               </form>
-              {!participant.is_activated && (
-                <button
-                  type="button"
-                  className="mt-5 text-sm underline text-ink/60"
-                  onClick={() => { setMode('activate'); setError(null); setCode('') }}
-                >
-                  Activer mon accès
-                </button>
-              )}
             </>
           )}
 

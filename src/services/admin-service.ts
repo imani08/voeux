@@ -1,9 +1,8 @@
-﻿import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { AdminDashboard, AdminParticipant } from '../types'
 
 export type AdminSession = { token: string; expiresAt: string }
 type GatewayResponse<T> = { data?: T; error?: string }
-type EnrollmentResult = { id?: string; enrollmentCode: string }
 
 function client() {
   if (!supabase || !isSupabaseConfigured) throw new Error('Supabase n’est pas encore configuré.')
@@ -29,11 +28,10 @@ export const adminService = {
   dashboard: (session: AdminSession) => gateway<AdminDashboard>('dashboard', {}, session),
   participants: (session: AdminSession, query = '') => gateway<AdminParticipant[]>('participants', { query }, session),
   addParticipant: (session: AdminSession, name: string) =>
-    gateway<EnrollmentResult>('addParticipant', { name }, session),
+    gateway<{ id: string }>('addParticipant', { name }, session),
   updateParticipant: (session: AdminSession, id: string, name: string) =>
     gateway<boolean>('updateParticipant', { id, name }, session),
-  issueEnrollmentCode: (session: AdminSession, id: string) =>
-    gateway<EnrollmentResult>('issueEnrollmentCode', { id }, session),
+  resetParticipantCode: (session: AdminSession, id: string) => gateway<boolean>('resetParticipantCode', { id }, session),
   deleteParticipant: (session: AdminSession, id: string) => gateway<boolean>('deleteParticipant', { id }, session),
   prepareDraw: (session: AdminSession) => gateway<{ participant_count: number }>('prepareDraw', {}, session),
   launchDraw: (session: AdminSession) => gateway<{ started_at: string }>('launchDraw', {}, session),
