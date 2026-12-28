@@ -36,5 +36,5 @@ export const adminService = {
   deleteParticipant: (session: AdminSession, id: string) => gateway<boolean>('deleteParticipant', { id }, session),
   prepareDraw: (session: AdminSession) => gateway<{ participant_count: number }>('prepareDraw', {}, session),
   launchDraw: (session: AdminSession) => gateway<{ started_at: string }>('launchDraw', {}, session),
-  resetDraw: (session: AdminSession, confirmation: string) => gateway<boolean>('resetDraw', { confirmation }, session),
+  resetDraw: (session: AdminSession) => gateway<boolean>('resetDraw', {}, session),
 }

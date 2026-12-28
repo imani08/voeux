@@ -126,7 +126,7 @@ Deno.serve(async (request) => {
       deleteParticipant: () => rpc(client, 'edge_admin_delete_participant', { p_id: body.id }),
       prepareDraw: () => rpc(client, 'edge_admin_prepare_draw'),
       launchDraw: () => rpc(client, 'edge_admin_launch_draw'),
-      resetDraw: () => rpc(client, 'edge_admin_reset_draw', { p_confirmation: body.confirmation }),
+      resetDraw: () => rpc(client, 'edge_admin_reset_draw', { p_confirmation: 'RÉINITIALISER LE TIRAGE' }),
     }
     const handler = body.action ? actions[body.action] : undefined
     if (!handler) return response({ error: 'Action inconnue.' }, 400, origin)
