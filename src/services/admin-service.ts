@@ -1,5 +1,5 @@
-﻿import { isSupabaseConfigured, supabase } from '../lib/supabase'
-import type { AdminDashboard, AdminParticipant, FinalAssignment } from '../types'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import type { AdminDashboard, AdminParticipant } from '../types'
 
 export type AdminSession = { token: string; expiresAt: string }
 type GatewayResponse<T> = { data?: T; error?: string }
@@ -36,7 +36,5 @@ export const adminService = {
   deleteParticipant: (session: AdminSession, id: string) => gateway<boolean>('deleteParticipant', { id }, session),
   prepareDraw: (session: AdminSession) => gateway<{ participant_count: number }>('prepareDraw', {}, session),
   launchDraw: (session: AdminSession) => gateway<{ started_at: string }>('launchDraw', {}, session),
-  finalAssignments: (session: AdminSession) => gateway<FinalAssignment[]>('finalAssignments', {}, session),
   resetDraw: (session: AdminSession, confirmation: string) => gateway<boolean>('resetDraw', { confirmation }, session),
 }
-

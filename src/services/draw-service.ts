@@ -1,8 +1,10 @@
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
-import type { DrawResult, DrawStatus, FinalAssignment, PublicParticipant } from '../types'
+﻿import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import type { DrawResult, DrawStatus, PublicParticipant } from '../types'
 
 function client() {
-  if (!supabase || !isSupabaseConfigured) throw new Error('Supabase n’est pas encore configuré. Ajoutez les variables VITE_SUPABASE_* dans .env.local.')
+  if (!supabase || !isSupabaseConfigured) {
+    throw new Error('Supabase n’est pas encore configuré. Ajoutez les variables VITE_SUPABASE_* dans .env.local.')
+  }
   return supabase
 }
 
@@ -15,6 +17,9 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 export const drawService = {
   status: () => rpc<DrawStatus>('public_draw_status'),
   participants: () => rpc<PublicParticipant[]>('public_participants'),
-  claim: (participantId: string, code: string) => rpc<DrawResult>('claim_draw', { p_participant_id: participantId, p_access_code: code }),
-  finalAssignments: () => rpc<FinalAssignment[]>('public_final_assignments'),
+  claim: (participantId: string, code: string) =>
+    rpc<DrawResult>('claim_draw', {
+      p_participant_id: participantId,
+      p_access_code: code,
+    }),
 }

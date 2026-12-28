@@ -1,4 +1,4 @@
-﻿import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 
 type RequestBody = { action?: string; password?: string; query?: string; name?: string; code?: string; id?: string; confirmation?: string }
 
@@ -126,7 +126,6 @@ Deno.serve(async (request) => {
       deleteParticipant: () => rpc(client, 'edge_admin_delete_participant', { p_id: body.id }),
       prepareDraw: () => rpc(client, 'edge_admin_prepare_draw'),
       launchDraw: () => rpc(client, 'edge_admin_launch_draw'),
-      finalAssignments: () => rpc(client, 'edge_admin_final_assignments'),
       resetDraw: () => rpc(client, 'edge_admin_reset_draw', { p_confirmation: body.confirmation }),
     }
     const handler = body.action ? actions[body.action] : undefined
@@ -137,4 +136,3 @@ Deno.serve(async (request) => {
     return response({ error: message }, 400, origin)
   }
 })
-
