@@ -59,6 +59,17 @@ export function App() {
     navigate('code')
   }, [navigate])
 
+  const activate = useCallback(async (enrollmentCode: string, newAccessCode: string) => {
+    if (!chosen) {
+      navigate('choose')
+      return
+    }
+
+    await drawService.setupCode(chosen.id, enrollmentCode, newAccessCode)
+    await reload()
+    setChosen((current) => current ? { ...current, is_activated: true } : current)
+  }, [chosen, reload, navigate])
+
   const claim = useCallback(async (code: string) => {
     if (!chosen) {
       navigate('choose')
@@ -109,7 +120,12 @@ export function App() {
 
   if (route === 'code') {
     return chosen
-      ? <CodePage participant={chosen} onBack={() => navigate('choose')} onSubmit={claim} />
+      ? <CodePage
+          participant={chosen}
+          onBack={() => navigate('choose')}
+          onActivate={activate}
+          onSubmit={claim}
+        />
       : <SelectPage participants={participants} onChoose={choose} onBack={() => navigate('home')} />
   }
 

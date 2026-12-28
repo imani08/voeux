@@ -17,6 +17,12 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 export const drawService = {
   status: () => rpc<DrawStatus>('public_draw_status'),
   participants: () => rpc<PublicParticipant[]>('public_participants'),
+  setupCode: (participantId: string, enrollmentCode: string, newAccessCode: string) =>
+    rpc<boolean>('setup_participant_code', {
+      p_participant_id: participantId,
+      p_enrollment_code: enrollmentCode,
+      p_new_access_code: newAccessCode,
+    }),
   claim: (participantId: string, code: string) =>
     rpc<DrawResult>('claim_draw', {
       p_participant_id: participantId,
